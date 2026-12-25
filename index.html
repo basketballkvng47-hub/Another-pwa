@@ -187,8 +187,11 @@
   @media(max-width:960px){.right{display:none}.sidebar{width:235px}}
   @media(max-width:680px){.sidebar{display:none}.topbar{padding:9px 12px}}
 
-  .icon-btn.install-btn{border-color:rgba(46,230,168,.65);color:#8df5cd;background:linear-gradient(120deg,rgba(46,230,168,.16),rgba(0,212,255,.10))}
-  .icon-btn.install-btn:hover{border-color:var(--green);box-shadow:0 0 22px rgba(46,230,168,.4)}
+  .install-fab{position:absolute;right:14px;bottom:96px;z-index:55;display:flex;align-items:center;gap:9px;padding:12px 18px;border-radius:999px;border:1px solid rgba(46,230,168,.65);background:linear-gradient(120deg,rgba(46,230,168,.22),rgba(0,212,255,.16));color:#a5f5d4;font-size:13px;font-weight:800;letter-spacing:.06em;cursor:pointer;box-shadow:0 8px 28px rgba(46,230,168,.35),0 2px 8px rgba(0,0,0,.45);transition:.25s;text-transform:uppercase;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);white-space:nowrap}
+  .install-fab:hover{border-color:var(--green);color:#e0fff2;box-shadow:0 12px 36px rgba(46,230,168,.5),0 2px 8px rgba(0,0,0,.45);transform:translateY(-2px)}
+  .install-fab:active{transform:scale(.96)}
+  .install-fab .fab-icon{font-size:17px;filter:drop-shadow(0 0 8px rgba(46,230,168,.6))}
+  @media(max-width:680px){.install-fab{right:10px;bottom:88px;padding:11px 16px;font-size:12.5px;letter-spacing:.05em}}
 </style>
 </head>
 <body>
@@ -258,8 +261,6 @@
       <button class="icon-btn" onclick="testConnection()">🔌 Test AI</button>
       <button class="icon-btn" onclick="toggleRight()">🧠 Memory</button>
       <button class="icon-btn" onclick="exportChat()">⬇ Export</button>
-    <button class="icon-btn install-btn" onclick="showInstallInfo()">📲 Install</button>
-
       <button class="icon-btn" onclick="clearAll()">🗑 Clear</button>
     </div>
   </div>
@@ -282,6 +283,11 @@
     </div>
     <div id="messages"></div>
   </div>
+
+  <button class="install-fab" id="installFab" onclick="showInstallInfo()" title="Install Another-gpt on this phone" aria-label="Install Another-gpt">
+    <span class="fab-icon">📲</span>
+    <span>Download / Install</span>
+  </button>
 
   <div class="input-wrap">
     <div class="input-box">
@@ -5413,7 +5419,7 @@ function showInstallInfo(){
   if(isIOS){
     addBot('📲 **Install on iPhone / iPad:** open this page in **Safari** (not Chrome), then tap the **Share** button → **Add to Home Screen** → **Add**. It opens fullscreen, offline, like a native app.');
   } else {
-    addBot('📲 **Install on Android:** open this page in **Chrome** (or Edge / Samsung Internet), then tap the **⋮ menu** → **Add to Home screen** (or **Install app**). If Chrome offers it automatically, tap the green **📲 Install** button in the top bar. It opens fullscreen, offline, like a native app.');
+    addBot('📲 **Install on Android:** open this page in **Chrome** (or Edge / Samsung Internet), then tap the **⋮ menu** → **Add to Home screen** (or **Install app**). If Chrome offers it automatically, tap the **📲 Download / Install** button in the bottom corner. It opens fullscreen, offline, like a native app.');
   }
 }
 
