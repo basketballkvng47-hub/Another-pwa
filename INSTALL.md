@@ -4,7 +4,7 @@ The app is packaged as a Progressive Web App (PWA): a manifest, a service
 worker, and icons. There is no app-store binary — both iOS and Android install
 the same PWA into their home screens, which opens fullscreen and works offline.
 
-**Inside the app there is a green 📲 Install button in the top bar.** Tapping it
+**Inside the app there is a prominent 📲 Download / Install button in the bottom-right corner.** Tapping it
 opens the platform's real install flow when the browser offers one (Chrome on
 Android, desktop Chrome), or prints the exact instructions below.
 
@@ -49,7 +49,7 @@ so it works in a subpath like `/<repo>/`.
 ## Android (Chrome / Edge / Samsung Internet)
 1. Open the same page in **Chrome** on your Android phone (or use the live preview
    URL).
-2. Tap **📲 Install** in the top bar — Chrome will offer the install prompt —
+2. Tap the **📲 Download / Install** button in the bottom-right corner — Chrome will offer the install prompt —
    or use the Chrome **⋮ menu** → **Add to Home screen** / **Install app**.
 3. Confirm the install dialog. Chrome requires: name, `192×192` and `512×512`
    icons, `start_url`, and `standalone` display — all present in this package,
