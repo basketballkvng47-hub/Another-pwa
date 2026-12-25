@@ -187,11 +187,6 @@
   @media(max-width:960px){.right{display:none}.sidebar{width:235px}}
   @media(max-width:680px){.sidebar{display:none}.topbar{padding:9px 12px}}
 
-  .install-fab{position:absolute;right:14px;bottom:96px;z-index:55;display:flex;align-items:center;gap:9px;padding:12px 18px;border-radius:999px;border:1px solid rgba(46,230,168,.65);background:linear-gradient(120deg,rgba(46,230,168,.22),rgba(0,212,255,.16));color:#a5f5d4;font-size:13px;font-weight:800;letter-spacing:.06em;cursor:pointer;box-shadow:0 8px 28px rgba(46,230,168,.35),0 2px 8px rgba(0,0,0,.45);transition:.25s;text-transform:uppercase;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);white-space:nowrap}
-  .install-fab:hover{border-color:var(--green);color:#e0fff2;box-shadow:0 12px 36px rgba(46,230,168,.5),0 2px 8px rgba(0,0,0,.45);transform:translateY(-2px)}
-  .install-fab:active{transform:scale(.96)}
-  .install-fab .fab-icon{font-size:17px;filter:drop-shadow(0 0 8px rgba(46,230,168,.6))}
-  @media(max-width:680px){.install-fab{right:10px;bottom:88px;padding:11px 16px;font-size:12.5px;letter-spacing:.05em}}
 </style>
 </head>
 <body>
@@ -283,11 +278,6 @@
     </div>
     <div id="messages"></div>
   </div>
-
-  <button class="install-fab" id="installFab" onclick="showInstallInfo()" title="Install Another-gpt on this phone" aria-label="Install Another-gpt">
-    <span class="fab-icon">📲</span>
-    <span>Download / Install</span>
-  </button>
 
   <div class="input-wrap">
     <div class="input-box">
@@ -4735,7 +4725,7 @@ function renderAll(){
 function esc(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function toggleTodo(i){ state.todos[i].done=!state.todos[i].done; save(); }
 function toggleRight(){ document.getElementById('rightPanel').classList.toggle('hidden'); }
-function setBrain(mode){ state.brainMode=mode; save(); if(mode==='offline') setTimeout(()=>ensureOfflineEngine(), 30); addBot(mode==='live' ? '⚡ Switched to **Free Live AI** — real answers, $0, no key. Ask me anything!' : mode==='kb' ? '📖 Switched to **Offline Knowledge** — answers grounded in the compressed KB (Reddit, basic → advanced). Fully offline.' : mode==='offline' ? '🤖 Switched to **Offline Agents** — 1,000,000 deterministic agents across 10,000 tools / 15 categories. 100% offline, no network.' : '📴 Switched to **Offline Mock** — instant, no internet. Still remembers everything.'); }
+function setBrain(mode){ _autoSwitchedOffline=false; state.brainMode=mode; save(); if(mode==='offline') setTimeout(()=>ensureOfflineEngine(), 30); addBot(mode==='live' ? '⚡ Switched to **Free Live AI** — real answers, $0, no key. Ask me anything!' : mode==='kb' ? '📖 Switched to **Offline Knowledge** — answers grounded in the compressed KB (Reddit, basic → advanced). Fully offline.' : mode==='offline' ? '🤖 Switched to **Offline Agents** — 1,000,000 deterministic agents across 10,000 tools / 15 categories. 100% offline, no network.' : '📴 Switched to **Offline Mock** — instant, no internet. Still remembers everything.'); }
 
 // ============ CHAT ============
 function newChat(){
@@ -5044,10 +5034,10 @@ async function brainAsync(raw){
   const local = tryLocalTools(raw);
   if(local) return local;
   if(state.brainMode==='offline') return offlineAgentBrain(raw);
-  // Plugins (before live AI)
+  // Plugins (before live AI — network-dependent branches skip automatically when offline)
   const plug = await runPlugins(raw);
   if(plug) return plug;
-  if(state.brainMode==='live'){
+  if(state.brainMode==='live' && _isOnline()){
     const kb = kbContext(raw, 4);
     try{
       if(kb) state.stats.tools++;
@@ -5112,6 +5102,7 @@ function mockBrain(raw){
 // ============ PLUGINS ENGINE ============
 async function runPlugins(raw){
   const text=raw.trim(); const low=text.toLowerCase();
+  const online = _isOnline();
   const bump=()=>{ state.stats.pluginUses=(state.stats.pluginUses||0)+1; state.stats.tools++; save(); };
 
   // Custom plugins first
@@ -5124,7 +5115,7 @@ async function runPlugins(raw){
   }
 
   // 🔍 SEARCH
-  if(state.plugins.search && (low.startsWith('search ')||low.startsWith('search for ')||low.startsWith('look up ')||low.startsWith('google '))){
+  if(online && state.plugins.search && (low.startsWith('search ')||low.startsWith('search for ')||low.startsWith('look up ')||low.startsWith('google '))){
     const q=text.replace(/^(search|look up|google)(\s+for)?\s+/i,'').trim();
     if(!q) return `🔍 Search plugin: tell me what to search — e.g. "search for black holes"`;
     bump();
@@ -5145,7 +5136,7 @@ async function runPlugins(raw){
   }
 
   // 🎨 IMAGE
-  if(state.plugins.image && (low.startsWith('draw ')||low.startsWith('generate image')||low.startsWith('image:')||low.startsWith('create image')||low.startsWith('make image'))){
+  if(online && state.plugins.image && (low.startsWith('draw ')||low.startsWith('generate image')||low.startsWith('image:')||low.startsWith('create image')||low.startsWith('make image'))){
     const prompt=text.replace(/^(draw|generate image( of)?|image:|create image( of)?|make image( of)?)\s*/i,'').trim();
     if(!prompt) return `🎨 Image plugin: describe what to draw — e.g. "draw a robot in Jacksonville"`;
     bump();
@@ -5155,7 +5146,7 @@ async function runPlugins(raw){
   }
 
   // 🌤️ WEATHER
-  if(state.plugins.weather && (low.startsWith('weather')||low.includes('temperature in')||low.includes('forecast'))){
+  if(online && state.plugins.weather && (low.startsWith('weather')||low.includes('temperature in')||low.includes('forecast'))){
     const city=text.replace(/^(weather|forecast|temperature)(\s+in|\s+for)?\s*/i,'').trim()||'Jacksonville';
     bump();
     try{
@@ -5176,7 +5167,7 @@ async function runPlugins(raw){
   }
 
   // 🌍 TRANSLATE
-  if(state.plugins.translate && low.startsWith('translate ')){
+  if(online && state.plugins.translate && low.startsWith('translate ')){
     const m=text.match(/translate\s+(.+?)\s+(?:to|into)\s+(\w+)/i);
     if(!m) return `🌍 Translator: use "translate hello to Spanish" — supported: Spanish, French, German, Italian, Portuguese, Japanese, Korean, Chinese, Arabic, Hindi, Russian, Dutch, and more.`;
     const phrase=m[1].trim(); const langName=m[2].toLowerCase();
@@ -5202,7 +5193,7 @@ async function runPlugins(raw){
   }
 
   // 📈 CRYPTO
-  if(state.plugins.crypto && (low.includes('price of bitcoin')||low.includes('btc price')||low.includes('price of ethereum')||low.includes('eth price')||low.includes('crypto price')||low.includes('solana price'))){
+  if(online && state.plugins.crypto && (low.includes('price of bitcoin')||low.includes('btc price')||low.includes('price of ethereum')||low.includes('eth price')||low.includes('crypto price')||low.includes('solana price'))){
     bump();
     try{
       const r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana&vs_currencies=usd&include_24hr_change=true');
@@ -5403,28 +5394,32 @@ document.getElementById('pluginModal').addEventListener('click',e=>{ if(e.target
 document.getElementById('pomoModal').addEventListener('click',e=>{ if(e.target.id==='pomoModal') e.target.classList.remove('open'); });
 
 
-// ============ PWA INSTALL (iPhone + Android) ============
-let _installPromptEvent=null;
-window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); _installPromptEvent=e; });
-window.addEventListener('appinstalled',()=>{ _installPromptEvent=null; addBot('📲 **Installed!** Another-gpt is now on your home screen — fullscreen, offline, like a native app.'); });
-function showInstallInfo(){
-  const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || (window.navigator.standalone===true);
-  if(isStandalone){ addBot('📲 **Already installed!** You are running Another-gpt as a standalone app.'); return; }
-  if(_installPromptEvent){
-    _installPromptEvent.prompt();
-    _installPromptEvent.userChoice.then(()=>{ _installPromptEvent=null; }).catch(()=>{});
-    return;
-  }
-  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) && !window.MSStream;
-  if(isIOS){
-    addBot('📲 **Install on iPhone / iPad:** open this page in **Safari** (not Chrome), then tap the **Share** button → **Add to Home Screen** → **Add**. It opens fullscreen, offline, like a native app.');
-  } else {
-    addBot('📲 **Install on Android:** open this page in **Chrome** (or Edge / Samsung Internet), then tap the **⋮ menu** → **Add to Home screen** (or **Install app**). If Chrome offers it automatically, tap the **📲 Download / Install** button in the bottom corner. It opens fullscreen, offline, like a native app.');
+
+// ============ CONNECTIVITY AUTO-SWITCH (offline fallback) ============
+// Switches Live AI → Offline Knowledge as soon as the browser reports no connection,
+// and switches back when it comes back. Respects manual choices once made in the session.
+let _autoSwitchedOffline = false;
+function _isOnline(){ return (typeof navigator === 'undefined' || navigator === null) ? true : navigator.onLine !== false; }
+function _syncConnectivity(){
+  const offline = !_isOnline();
+  if(offline && state.brainMode === 'live'){
+    _autoSwitchedOffline = true;
+    state.brainMode = 'kb';
+    save();
+    addBot('📴 **No internet connection detected** — switched to Offline Knowledge automatically, so the app keeps answering. Memory, reminders, tools and offline knowledge all keep working. I will go back to Live AI when you reconnect.');
+  } else if(!offline && _autoSwitchedOffline && state.brainMode === 'kb'){
+    _autoSwitchedOffline = false;
+    state.brainMode = 'live';
+    save();
+    addBot('⚡ **Back online** — switched back to Free Live AI.');
   }
 }
+window.addEventListener('offline', _syncConnectivity);
+window.addEventListener('online', _syncConnectivity);
 
 if(!state.chats.length){ newChat(); } else { renderAll(); loadChat(); }
 renderAll();
+setTimeout(_syncConnectivity, 120);
 </script>
 </body>
 </html>
