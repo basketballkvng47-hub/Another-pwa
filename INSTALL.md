@@ -4,9 +4,9 @@ The app is packaged as a Progressive Web App (PWA): a manifest, a service
 worker, and icons. There is no app-store binary — both iOS and Android install
 the same PWA into their home screens, which opens fullscreen and works offline.
 
-**Inside the app there is a prominent 📲 Download / Install button in the bottom-right corner.** Tapping it
-opens the platform's real install flow when the browser offers one (Chrome on
-Android, desktop Chrome), or prints the exact instructions below.
+**Install happens in the browser itself** — there is no in-app download button.
+On Android/Chrome, the page will offer the install prompt automatically; on iOS,
+use Share → Add to Home Screen, exactly as the steps below show.
 
 ## What's included (in this folder)
 - `manifest.json` — app name, icon, standalone display, dark splash
@@ -41,7 +41,7 @@ so it works in a subpath like `/<repo>/`.
 1. Open the GitHub Pages URL in **Safari** (not Chrome or the in-app browser).
 2. Wait ~10 seconds so the service worker installs (first visit is slower —
    the page is ~8 MB).
-3. Tap **Share → Add to Home Screen → Add** (or the in-app 📲 Install button).
+3. Tap **Share → Add to Home Screen → Add**.
 4. The app now appears on the home screen. Tap it — it opens fullscreen (no
    Safari chrome), exactly like a native app, and works offline after the
    first full load.
@@ -49,8 +49,7 @@ so it works in a subpath like `/<repo>/`.
 ## Android (Chrome / Edge / Samsung Internet)
 1. Open the same page in **Chrome** on your Android phone (or use the live preview
    URL).
-2. Tap the **📲 Download / Install** button in the bottom-right corner — Chrome will offer the install prompt —
-   or use the Chrome **⋮ menu** → **Add to Home screen** / **Install app**.
+2. Chrome will offer the install prompt automatically — tap it. Otherwise use the Chrome **⋮ menu** → **Add to Home screen** / **Install app**.
 3. Confirm the install dialog. Chrome requires: name, `192×192` and `512×512`
    icons, `start_url`, and `standalone` display — all present in this package,
    so it offers the install.
