@@ -9,8 +9,14 @@ On Android/Chrome, the page will offer the install prompt automatically; on iOS,
 use Share → Add to Home Screen, exactly as the steps below show.
 
 ## What's included (in this folder)
-- `manifest.json` — app name, icon, standalone display, dark splash
-- `sw.js` — service worker; caches the app shell so it launches offline
+- `manifest.json` — app name, icons, standalone display, dark splash, start_url
+- `sw.js` — service worker; precaches the shell **and** the offline roster,
+  then caches every other asset as it is fetched (so it works offline from the
+  first successful load)
+- `index.html` — the app shell (~0.3 MB, fully self-contained)
+- `roster.json.gz` — the 1,000,000-agent offline roster (~5.4 MB, gzip -9 of a
+  ~70 MB JSON). Separate asset, fetched lazily only when the offline brain is
+  used, and precached by the service worker so it loads with zero network
 - `icons/` — 192px and 512px icons (any + maskable) and the apple-touch icon
 
 ## Which free host links GitHub? — GitHub Pages
@@ -39,8 +45,8 @@ so it works in a subpath like `/<repo>/`.
 
 ## iPhone / iPad / iPadOS
 1. Open the GitHub Pages URL in **Safari** (not Chrome or the in-app browser).
-2. Wait ~10 seconds so the service worker installs (first visit is slower —
-   the page is ~8 MB).
+2. Wait ~10 seconds so the service worker installs and precaches the app shell
+   (~0.3 MB) plus the offline roster (~5.4 MB).
 3. Tap **Share → Add to Home Screen → Add**.
 4. The app now appears on the home screen. Tap it — it opens fullscreen (no
    Safari chrome), exactly like a native app, and works offline after the
@@ -64,8 +70,15 @@ so it works in a subpath like `/<repo>/`.
 ## Notes / caveats
 - Service worker registration is guarded: it skips `file://` and plain-http
   non-localhost. On an HTTPS host it registers automatically on load.
-- The first load runs a one-time install (precaching the ~8 MB shell) and can
-  take ~10–20 s; later launches are instant.
+- Offline info is a separate compressed asset (`roster.json.gz`), so the page
+  shell stays small. Opening the `index.html` file on disk (`file://`) does not
+  support the offline agents, because browsers block `fetch()` on `file://` —
+  open the hosted HTTPS app (or serve it locally over `http://localhost`) for
+  the full offline experience. The chat, plugins' network branches, and all
+  mock/KB brains work everywhere.
+- The first load runs a one-time install (precaching the shell + ~5.4 MB roster)
+  and can take ~10–20 s; later launches are instant. Small shell, big offline
+  payload, loaded once.
 - Updates: the service worker caches the shell at first install. To ship an
   update, bump `CACHE_NAME` in `sw.js` and redeploy.
 - Acceptance criteria met so Chrome/Android will prompt: standalone display,
